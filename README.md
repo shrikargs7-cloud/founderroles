@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FounderRoles.in — MVP v1.0
 
-## Getting Started
+**Tagline:** Your entry into the startup ecosystem.  
+A curated startup career discovery, mentorship, career resources, and WhatsApp community platform built for students, freshers, and early-career operators (0–3 years) in India.
 
-First, run the development server:
+**Live GitHub Pages URL:** https://shrikargs7-cloud.github.io/founderroles/
+
+---
+
+## Tech Stack
+
+- **Frontend:** Next.js 16 (Static Export for GitHub Pages), TypeScript, Tailwind CSS v4, Lucide React
+- **Validation:** Zod
+- **Backend & Database:** Supabase (PostgreSQL, Auth, Row Level Security) accessed cleanly via client SDK + RLS
+- **Fonts:** Space Grotesk (headings & wordmark), Inter (body & UI)
+- **Hosting:** GitHub Pages (automated via GitHub Actions), also ready to switch to Vercel if SSR is desired later
+
+---
+
+## Routes Included
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Homepage (Hero, Career Paths, Featured Opportunities, Learn From Operators, Why FounderRoles, Community CTA) |
+| `/jobs` | Searchable, URL-synced directory with multi-filters |
+| `/jobs/[slug]` & `/jobs/view?slug=...` | Full job details, verification badge, last-checked date, direct employer link |
+| `/mentors` | Public directory of approved mentors with Request Mentorship modal |
+| `/mentors/apply` | Become a Mentor application form |
+| `/community` | WhatsApp Channel/Group info, privacy disclosure, guidelines, interest form |
+| `/resources` | Category-filterable career knowledge guides |
+| `/resources/[slug]` & `/resources/view?slug=...` | Article reading view |
+| `/about`, `/privacy`, `/terms` | About Us, Privacy Policy, and Terms & Conditions |
+| `/admin/login` | Admin authentication gate |
+| `/admin` | Protected CRUD dashboard (Jobs, Mentors, Resources, Mentor Applications, Mentorship Requests, Community Submissions) |
+| `/sitemap.xml`, `/robots.txt` | Static SEO sitemap and robots policy (disallows `/admin`) |
+
+---
+
+## Local Development
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Build static export locally:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_BASE_PATH=/founderroles NEXT_PUBLIC_SITE_URL=https://shrikargs7-cloud.github.io/founderroles npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Connecting Supabase on GitHub Pages
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a Supabase project and run [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql) in the SQL Editor.
+2. Create your admin account in **Supabase Dashboard → Authentication → Users**, then grant admin access:
+   ```sql
+   insert into public.admin_users (user_id, email)
+   values ('<AUTH_USER_UUID>', 'admin@founderroles.in');
+   ```
+3. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, add:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable anon key only — never add `SUPABASE_SERVICE_ROLE_KEY`)
+   - Optional: `NEXT_PUBLIC_WHATSAPP_CHANNEL_URL`, `NEXT_PUBLIC_WHATSAPP_GROUP_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_LINKEDIN_URL`, `NEXT_PUBLIC_INSTAGRAM_URL`
+4. Re-run the **Deploy FounderRoles.in to GitHub Pages** workflow in the **Actions** tab (or push to `main`).
+5. Once Supabase env vars are present, **Demo Data Mode** and the Demo Admin Preview button are automatically disabled, and `/admin` strictly requires an authenticated user present in `public.admin_users`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Replacing the FR Brand Logo
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The approved logo slot lives in [`src/components/brand-logo.tsx`](src/components/brand-logo.tsx).  
+Place official supplied SVG/PNG assets under `public/brand/` and update `BrandLogo` preserving aspect ratio (`h-9 w-auto`).
